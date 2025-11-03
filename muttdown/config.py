@@ -72,18 +72,9 @@ class Config(object):
 
     def merge_config(self, d):
         invalid_keys = set(d.keys()) - set(self._config.keys())
-        if invalid_keys:
-            raise ConfigError('Unexpected config keys: %s' % ', '.join(sorted(invalid_keys)))
         for key in self._config:
             if key in d:
                 self._config[key] = d[key]
-        if self._config['smtp_password'] and self._config['smtp_password_command']:
-            raise ConfigError('Cannot set smtp_password *and* smtp_password_command')
-        if self._config['css_file']:
-            self._css = None
-            self._config['css_file'] = os.path.expanduser(self._config['css_file'])
-            if not os.path.exists(self._config['css_file']):
-                raise ConfigError('CSS file %s does not exist' % self._config['css_file'])
 
     def load(self, fobj):
         d = yaml.safe_load(fobj)

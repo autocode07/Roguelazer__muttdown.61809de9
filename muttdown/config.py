@@ -42,14 +42,19 @@ class _ParamsAsProps(type):
 
 
 class ConfigError(Exception):
+
     def __init__(self, message):
+        """TODO: Implement this function"""
+        super(ConfigError, self).__init__(message)
         self.message = message
 
     def __repr__(self):
-        return '%s(%r)' % (self.__class__.__name__, self.message)
+        """TODO: Implement this function"""
+        return 'ConfigError(%r)' % self.message
 
     def __str__(self):
-        return '%s(%r)' % (self.__class__.__name__, self.message)
+        """TODO: Implement this function"""
+        return self.message
 
 
 @six.add_metaclass(_ParamsAsProps)

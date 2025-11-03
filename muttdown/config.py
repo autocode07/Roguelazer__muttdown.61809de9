@@ -46,6 +46,7 @@ class ConfigError(Exception):
         self.message = message
 
     def __repr__(self):
+        """TODO: Implement this function"""
         return '%s(%r)' % (self.__class__.__name__, self.message)
 
     def __str__(self):

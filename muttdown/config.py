@@ -74,9 +74,6 @@ class Config(object):
         invalid_keys = set(d.keys()) - set(self._config.keys())
         if invalid_keys:
             raise ConfigError('Unexpected config keys: %s' % ', '.join(sorted(invalid_keys)))
-        for key in self._config:
-            if key in d:
-                self._config[key] = d[key]
         if self._config['smtp_password'] and self._config['smtp_password_command']:
             raise ConfigError('Cannot set smtp_password *and* smtp_password_command')
         if self._config['css_file']:

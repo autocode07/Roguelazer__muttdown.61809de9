@@ -64,39 +64,30 @@ def convert_tree(message, config, indent=0):
 
     Returns a tuple of (the converted tree, whether any markdown was found)
     """
-    ct = message.get_content_type()
-    cs = message.get_content_subtype()
-    if not message.is_multipart():
-        # we're on a leaf
-        converted = None
-        disposition = message.get('Content-Disposition', 'inline')
-        if disposition == 'inline' and ct in ('text/plain', 'text/markdown'):
-            converted = convert_one(message, config)
-        if converted is not None:
-            new_tree = MIMEMultipart('alternative')
-            _move_headers(message, new_tree)
-            new_tree.attach(message)
-            new_tree.attach(converted)
-            return new_tree, True
-        return message, False
+    if message.is_multipart():
+        # Handle multipart messages by recursively processing each part
+        new_message = MIMEMultipart()
+        _move_headers(message, new_message)
+        
+        found_markdown = False
+        
+        for part in message.get_payload():
+            converted_part, part_had_markdown = convert_tree(part, config, indent + 1)
+            new_message.attach(converted_part)
+            if part_had_markdown:
+                found_markdown = True
+        
+        return new_message, found_markdown
     else:
-        if ct == 'multipart/signed':
-            # if this is a multipart/signed message, then let's just
-            # recurse into the non-signature part
-            for part in message.get_payload():
-                if part.get_content_type() != 'application/pgp-signature':
-                    return convert_tree(part, config, indent=indent + 1)
+        # Handle single part messages
+        converted = convert_one(message, config)
+        if converted is not None:
+            # Markdown was found and converted
+            _move_headers(message, converted)
+            return converted, True
         else:
-            did_conversion = False
-            new_root = MIMEMultipart(cs, message.get_charset())
-            if message.preamble:
-                new_root.preamble = message.preamble
-            _move_headers(message, new_root)
-            for part in message.get_payload():
-                part, did_this_conversion = convert_tree(part, config, indent=indent + 1)
-                did_conversion |= did_this_conversion
-                new_root.attach(part)
-            return new_root, did_conversion
+            # No markdown found, return original
+            return message, False
 
 
 def process_message(mail, config):

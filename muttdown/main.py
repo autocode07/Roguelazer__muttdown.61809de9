@@ -81,12 +81,6 @@ def convert_tree(message, config, indent=0):
         return message, False
     else:
         if ct == 'multipart/signed':
-            # if this is a multipart/signed message, then let's just
-            # recurse into the non-signature part
-            for part in message.get_payload():
-                if part.get_content_type() != 'application/pgp-signature':
-                    return convert_tree(part, config, indent=indent + 1)
-        else:
             did_conversion = False
             new_root = MIMEMultipart(cs, message.get_charset())
             if message.preamble:
@@ -97,6 +91,12 @@ def convert_tree(message, config, indent=0):
                 did_conversion |= did_this_conversion
                 new_root.attach(part)
             return new_root, did_conversion
+        else:
+            # if this is a multipart/signed message, then let's just
+            # recurse into the non-signature part
+            for part in message.get_payload():
+                if part.get_content_type() != 'application/pgp-signature':
+                    return convert_tree(part, config, indent=indent + 1)
 
 
 def process_message(mail, config):

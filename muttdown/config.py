@@ -20,10 +20,10 @@ else:
 
 
 def _param_getter_factory(parameter):
-    def f(self):
+    """TODO: Implement this function"""
+    def getter(self):
         return self._config[parameter]
-    f.__name__ = parameter
-    return f
+    return getter
 
 
 class _ParamsAsProps(type):

@@ -94,7 +94,7 @@ class Config(object):
         if self._css is None:
             if self.css_file is not None:
                 with open(os.path.expanduser(self.css_file), 'r') as f:
-                    self._css = f.read()
+                    pass
             else:
                 self._css = ''
         return self._css

@@ -66,6 +66,17 @@ class Config(object):
         'sendmail': '/usr/sbin/sendmail',
     }
 
+    @property
+    def smtp_password(self):
+        if self._config['smtp_password_command']:
+            return check_output(self._config['smtp_password_command'], shell=True, universal_newlines=True).rstrip('\n')
+        else:
+            return self._config['smtp_password']
+
+    def load(self, fobj):
+        d = yaml.safe_load(fobj)
+        self.merge_config(d)
+
     def __init__(self):
         self._config = copy.copy(self._parameters)
         self._css = None
@@ -85,10 +96,6 @@ class Config(object):
             if not os.path.exists(self._config['css_file']):
                 raise ConfigError('CSS file %s does not exist' % self._config['css_file'])
 
-    def load(self, fobj):
-        d = yaml.safe_load(fobj)
-        self.merge_config(d)
-
     @property
     def css(self):
         if self._css is None:
@@ -98,10 +105,3 @@ class Config(object):
             else:
                 self._css = ''
         return self._css
-
-    @property
-    def smtp_password(self):
-        if self._config['smtp_password_command']:
-            return check_output(self._config['smtp_password_command'], shell=True, universal_newlines=True).rstrip('\n')
-        else:
-            return self._config['smtp_password']

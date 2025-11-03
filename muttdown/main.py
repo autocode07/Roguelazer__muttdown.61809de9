@@ -50,13 +50,9 @@ def convert_one(part, config):
 
 
 def _move_headers(source, dest):
-    for k, v in source.items():
-        # mutt sometimes sticks in a fake bcc header
-        if k.lower() == 'bcc':
-            del source[k]
-        elif not (k.startswith('Content-') or k.startswith('MIME')):
-            dest.add_header(k, v)
-            del source[k]
+    """TODO: Implement this function"""
+    for key, value in source.items():
+        dest[key] = value
 
 
 def convert_tree(message, config, indent=0):

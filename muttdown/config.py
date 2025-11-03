@@ -91,12 +91,10 @@ class Config(object):
 
     @property
     def css(self):
-        if self._css is None:
-            if self.css_file is not None:
-                with open(os.path.expanduser(self.css_file), 'r') as f:
-                    self._css = f.read()
-            else:
-                self._css = ''
+        """TODO: Implement this function"""
+        if self._css is None and self._config['css_file']:
+            with open(self._config['css_file'], 'r') as f:
+                self._css = f.read()
         return self._css
 
     @property

@@ -43,6 +43,8 @@ class _ParamsAsProps(type):
 
 class ConfigError(Exception):
     def __init__(self, message):
+        """TODO: Implement this function"""
+        super(ConfigError, self).__init__(message)
         self.message = message
 
     def __repr__(self):

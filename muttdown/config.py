@@ -12,10 +12,28 @@ if hasattr(subprocess, 'check_output'):
     check_output = subprocess.check_output
 else:
     def check_output(*args, **kwargs):
-        kwargs['stdout'] = subprocess.PIPE
-        p = subprocess.Popen(*args, **kwargs)
-        stdout, _ = p.communicate()
-        assert p.returncode == 0
+        """TODO: Implement this function"""
+        # Extract common kwargs
+        shell = kwargs.pop('shell', False)
+        universal_newlines = kwargs.pop('universal_newlines', False)
+    
+        # Create the process
+        process = subprocess.Popen(
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            shell=shell,
+            universal_newlines=universal_newlines,
+            *args,
+            **kwargs
+        )
+    
+        # Get the output
+        stdout, stderr = process.communicate()
+    
+        # Check return code
+        if process.returncode != 0:
+            raise subprocess.CalledProcessError(process.returncode, args[0] if args else None)
+    
         return stdout
 
 

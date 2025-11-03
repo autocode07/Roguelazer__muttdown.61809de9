@@ -53,7 +53,7 @@ class ConfigError(Exception):
 
 
 @six.add_metaclass(_ParamsAsProps)
-class Config(object):
+class Config():
     _parameters = {
         'smtp_host': '127.0.0.1',
         'smtp_port': 25,
